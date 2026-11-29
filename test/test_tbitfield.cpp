@@ -274,23 +274,16 @@ TEST(TBitField, can_invert_many_random_bits_bitfield)
   const int size = 38;
   TBitField bf(size), negBf(size), expNegBf(size);
 
-  std::vector<int> bits;
-  bits.push_back(0);
-  bits.push_back(1);
-  bits.push_back(14);
-  bits.push_back(16);
-  bits.push_back(33);
-  bits.push_back(37);
-
-  for (unsigned int i = 0; i < bits.size(); i++)
-    bf.SetBit(bits[i]);
+  const int bits[] = {0, 1, 14, 16, 33, 37};
+  for (int bit : bits)
+    bf.SetBit(bit);
 
   negBf = ~bf;
 
-  for(int i = 0; i < size; i++)
+  for (int i = 0; i < size; ++i)
     expNegBf.SetBit(i);
-  for (unsigned int i = 0; i < bits.size(); i++)
-    expNegBf.ClrBit(bits[i]);
+  for (int bit : bits)
+    expNegBf.ClrBit(bit);
 
   EXPECT_EQ(expNegBf, negBf);
 }
