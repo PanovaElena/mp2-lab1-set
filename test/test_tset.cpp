@@ -294,3 +294,30 @@ TEST(TSet, check_negation_operator)
 
   EXPECT_EQ(expSet, set1);
 }
+
+TEST(TSet, can_combine_three_sets)
+{
+  TSet first(4), second(8), third(12), expected(12);
+  first.InsElem(1);
+  second.InsElem(5);
+  third.InsElem(11);
+  expected.InsElem(1);
+  expected.InsElem(5);
+  expected.InsElem(11);
+
+  TSet result = first + second + third;
+
+  EXPECT_EQ(expected, result);
+}
+
+TEST(TSet, can_remove_element_from_copy)
+{
+  TSet source(4), expected(4);
+  source.InsElem(1);
+  source.InsElem(2);
+  expected.InsElem(1);
+
+  TSet result = source - 2;
+
+  EXPECT_EQ(expected, result);
+}
