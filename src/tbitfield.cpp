@@ -7,88 +7,148 @@
 
 #include "tbitfield.h"
 
-TBitField::TBitField(int len)
+namespace
 {
+    const int BitsPerWord = sizeof(TELEM) * 8;
 }
 
-TBitField::TBitField(const TBitField &bf) // конструктор копирования
+TBitField::TBitField(int len) : BitLen(len)
 {
+    if (len < 0)
+        throw "Отрицательная длина битового поля";
+    MemLen = len / BitsPerWord;
+    if (len % BitsPerWord != 0)
+        ++MemLen;
+    pMem = new TELEM[MemLen]{};
+}
+
+TBitField::TBitField(const TBitField &bf) : TBitField(bf.BitLen)
+{
+    for (int i = 0; i < MemLen; ++i)
+        pMem[i] = bf.pMem[i];
 }
 
 TBitField::~TBitField()
 {
+    delete[] pMem;
 }
 
-int TBitField::GetMemIndex(const int n) const // индекс Мем для бита n
+int TBitField::GetMemIndex(const int n) const
 {
-    return 0;
+    if (n < 0 || n >= BitLen)
+        throw "Номер бита вне диапазона";
+    return n / BitsPerWord;
 }
 
-TELEM TBitField::GetMemMask(const int n) const // битовая маска для бита n
+TELEM TBitField::GetMemMask(const int n) const
 {
-    return TELEM();
+    return TELEM(1) << (n % BitsPerWord);
 }
 
-// доступ к битам битового поля
-
-int TBitField::GetLength(void) const // получить длину (к-во битов)
+int TBitField::GetLength() const
 {
-  return 0;
+    return BitLen;
 }
 
-void TBitField::SetBit(const int n) // установить бит
+void TBitField::SetBit(const int n)
 {
+    int index = GetMemIndex(n);
+    pMem[index] |= GetMemMask(n);
 }
 
-void TBitField::ClrBit(const int n) // очистить бит
+void TBitField::ClrBit(const int n)
 {
+    int index = GetMemIndex(n);
+    pMem[index] &= ~GetMemMask(n);
 }
 
-int TBitField::GetBit(const int n) const // получить значение бита
+int TBitField::GetBit(const int n) const
 {
-  return 0;
+    int index = GetMemIndex(n);
+    return (pMem[index] & GetMemMask(n)) != 0;
 }
 
-// битовые операции
-
-TBitField& TBitField::operator=(const TBitField &bf) // присваивание
+TBitField& TBitField::operator=(const TBitField &bf)
 {
+    if (this == &bf)
+        return *this;
+
+    TELEM *newMem = new TELEM[bf.MemLen];
+    for (int i = 0; i < bf.MemLen; ++i)
+        newMem[i] = bf.pMem[i];
+
+    delete[] pMem;
+    pMem = newMem;
+    BitLen = bf.BitLen;
+    MemLen = bf.MemLen;
     return *this;
 }
 
-int TBitField::operator==(const TBitField &bf) const // сравнение
+int TBitField::operator==(const TBitField &bf) const
 {
-  return 0;
+    if (BitLen != bf.BitLen)
+        return 0;
+    for (int i = 0; i < MemLen; ++i)
+        if (pMem[i] != bf.pMem[i])
+            return 0;
+    return 1;
 }
 
-int TBitField::operator!=(const TBitField &bf) const // сравнение
+int TBitField::operator!=(const TBitField &bf) const
 {
-  return 0;
+    return !(*this == bf);
 }
 
-TBitField TBitField::operator|(const TBitField &bf) // операция "или"
+TBitField TBitField::operator|(const TBitField &bf)
 {
-    return TBitField(0);
+    TBitField result(BitLen > bf.BitLen ? BitLen : bf.BitLen);
+    for (int i = 0; i < MemLen; ++i)
+        result.pMem[i] = pMem[i];
+    for (int i = 0; i < bf.MemLen; ++i)
+        result.pMem[i] |= bf.pMem[i];
+    return result;
 }
 
-TBitField TBitField::operator&(const TBitField &bf) // операция "и"
+TBitField TBitField::operator&(const TBitField &bf)
 {
-    return TBitField(0);
+    TBitField result(BitLen > bf.BitLen ? BitLen : bf.BitLen);
+    for (int i = 0; i < MemLen && i < bf.MemLen; ++i)
+        result.pMem[i] = pMem[i] & bf.pMem[i];
+    return result;
 }
 
-TBitField TBitField::operator~(void) // отрицание
+TBitField TBitField::operator~()
 {
-    return TBitField(0);
+    TBitField result(BitLen);
+    for (int i = 0; i < BitLen; ++i)
+        if (!GetBit(i))
+            result.SetBit(i);
+    return result;
 }
 
-// ввод/вывод
-
-std::istream &operator>>(std::istream &istr, TBitField &bf) // ввод
+std::istream &operator>>(std::istream &istr, TBitField &bf)
 {
+    for (int i = 0; i < bf.BitLen; ++i)
+    {
+        char bit;
+        if (!(istr >> bit))
+            break;
+        if (bit == '1')
+            bf.SetBit(i);
+        else if (bit == '0')
+            bf.ClrBit(i);
+        else
+        {
+            istr.setstate(std::ios::failbit);
+            break;
+        }
+    }
     return istr;
 }
 
-std::ostream &operator<<(std::ostream &ostr, const TBitField &bf) // вывод
+std::ostream &operator<<(std::ostream &ostr, const TBitField &bf)
 {
+    for (int i = 0; i < bf.BitLen; ++i)
+        ostr << bf.GetBit(i);
     return ostr;
 }

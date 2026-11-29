@@ -308,3 +308,29 @@ TEST(TBitField, bitfields_with_different_bits_are_not_equal)
 
   EXPECT_NE(bf1, bf2);
 }
+
+TEST(TBitField, clearing_a_bit_twice_leaves_it_zero)
+{
+  TBitField field(40);
+  field.SetBit(33);
+
+  field.ClrBit(33);
+  field.ClrBit(33);
+
+  EXPECT_EQ(0, field.GetBit(33));
+}
+
+TEST(TBitField, can_combine_three_bitfields)
+{
+  TBitField first(5), second(40), third(70), expected(70);
+  first.SetBit(0);
+  second.SetBit(33);
+  third.SetBit(69);
+  expected.SetBit(0);
+  expected.SetBit(33);
+  expected.SetBit(69);
+
+  TBitField result = first | second | third;
+
+  EXPECT_EQ(expected, result);
+}
