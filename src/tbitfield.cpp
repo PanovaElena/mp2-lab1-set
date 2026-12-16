@@ -111,7 +111,7 @@ TBitField TBitField::operator|(const TBitField &bf) // операция "или"
     return temp;
 }
 
-TBitField TBitField::operator&(const TBitField &bf) // операция "и"
+TBitField TBitField::operator&(const TBitField& bf) // операция "и"
 {
     int len = BitLen;
     if (bf.BitLen > len) len = bf.BitLen;
