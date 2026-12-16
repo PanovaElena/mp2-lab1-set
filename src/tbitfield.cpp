@@ -120,7 +120,7 @@ TBitField TBitField::operator&(const TBitField& bf) // операция "и"
     if (bf.MemLen < mem) mem = bf.MemLen;
 
     TBitField temp(len);
-    for (size_t i = 0; i < MemLen; ++i) temp.pMem[i] = pMem[i] & bf.pMem[i];
+    for (size_t i = 0; i < mem; ++i) temp.pMem[i] = pMem[i] & bf.pMem[i];
 
     return temp;
 }
