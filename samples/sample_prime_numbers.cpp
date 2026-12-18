@@ -5,7 +5,6 @@
 //
 // Тестирование битового поля и множества
 
-#include <iomanip>
 
 // #define USE_SET // Использовать класс TSet,
                 // закоментировать, чтобы использовать битовое поле
@@ -21,11 +20,14 @@ int main()
 {
   int n, m, k, count;
 
-  setlocale(LC_ALL, "Russian");
   cout << "Тестирование программ поддержки битового поля" << endl;
   cout << "             Решето Эратосфена" << endl;
   cout << "Введите верхнюю границу целых значений - ";
-  cin  >> n;
+  if (!(cin >> n) || n < 0 || n > 1000000)
+  {
+    cout << "Введите целое число от 0 до 1000000" << endl;
+    return 1;
+  }
   TBitField s(n + 1);
   // заполнение множества
   for (m = 2; m <= n; m++)
@@ -46,7 +48,7 @@ int main()
     if (s.GetBit(m))
     {
       count++;
-      cout << std::setw(3) << m << " ";
+      cout << m << " ";
       if (k++ % 10 == 0)
         cout << endl;
     }
@@ -63,11 +65,14 @@ int main()
 {
   int n, m, k, count;
 
-  setlocale(LC_ALL, "Russian");
   cout << "Тестирование программ поддержки множества" << endl;
   cout << "              Решето Эратосфена" << endl;
   cout << "Введите верхнюю границу целых значений - ";
-  cin  >> n;
+  if (!(cin >> n) || n < 0 || n > 1000000)
+  {
+    cout << "Введите целое число от 0 до 1000000" << endl;
+    return 1;
+  }
   TSet s(n + 1);
   // заполнение множества
   for (m = 2; m <= n; m++)
@@ -88,7 +93,7 @@ int main()
     if (s.IsMember(m))
     {
       count++;
-      cout << std::setw(3) << m << " ";
+      cout << m << " ";
       if (k++ % 10 == 0)
         cout << endl;
     }

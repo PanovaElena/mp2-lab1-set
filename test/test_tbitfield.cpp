@@ -274,23 +274,16 @@ TEST(TBitField, can_invert_many_random_bits_bitfield)
   const int size = 38;
   TBitField bf(size), negBf(size), expNegBf(size);
 
-  std::vector<int> bits;
-  bits.push_back(0);
-  bits.push_back(1);
-  bits.push_back(14);
-  bits.push_back(16);
-  bits.push_back(33);
-  bits.push_back(37);
-
-  for (unsigned int i = 0; i < bits.size(); i++)
-    bf.SetBit(bits[i]);
+  const int bits[] = {0, 1, 14, 16, 33, 37};
+  for (int bit : bits)
+    bf.SetBit(bit);
 
   negBf = ~bf;
 
-  for(int i = 0; i < size; i++)
+  for (int i = 0; i < size; ++i)
     expNegBf.SetBit(i);
-  for (unsigned int i = 0; i < bits.size(); i++)
-    expNegBf.ClrBit(bits[i]);
+  for (int bit : bits)
+    expNegBf.ClrBit(bit);
 
   EXPECT_EQ(expNegBf, negBf);
 }
@@ -307,4 +300,30 @@ TEST(TBitField, bitfields_with_different_bits_are_not_equal)
   bf2.SetBit(2);
 
   EXPECT_NE(bf1, bf2);
+}
+
+TEST(TBitField, clearing_a_bit_twice_leaves_it_zero)
+{
+  TBitField field(40);
+  field.SetBit(33);
+
+  field.ClrBit(33);
+  field.ClrBit(33);
+
+  EXPECT_EQ(0, field.GetBit(33));
+}
+
+TEST(TBitField, can_combine_three_bitfields)
+{
+  TBitField first(5), second(40), third(70), expected(70);
+  first.SetBit(0);
+  second.SetBit(33);
+  third.SetBit(69);
+  expected.SetBit(0);
+  expected.SetBit(33);
+  expected.SetBit(69);
+
+  TBitField result = first | second | third;
+
+  EXPECT_EQ(expected, result);
 }
