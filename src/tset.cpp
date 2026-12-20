@@ -1,99 +1,146 @@
-// ННГУ, ВМК, Курс "Методы программирования-2", С++, ООП
-//
-// tset.cpp - Copyright (c) Гергель В.П. 04.10.2001
-//   Переработано для Microsoft Visual Studio 2008 Сысоевым А.В. (19.04.2015)
-//
-// Множество - реализация через битовые поля
-
 #include "tset.h"
+#include <stdexcept>
 
-TSet::TSet(int mp) : BitField(-1)
+// Основной конструктор
+TSet::TSet(int mp) : MaxPower(mp), BitField(mp)
 {
 }
 
-// конструктор копирования
-TSet::TSet(const TSet &s) : BitField(-1)
+// Конструктор копирования
+TSet::TSet(const TSet& s) : MaxPower(s.MaxPower), BitField(s.BitField)
 {
 }
 
-// конструктор преобразования типа
-TSet::TSet(const TBitField &bf) : BitField(-1)
+// Конструктор преобразования из битового поля
+TSet::TSet(const TBitField& bf) : MaxPower(bf.GetLength()), BitField(bf)
 {
 }
 
+// Преобразование в битовое поле
 TSet::operator TBitField()
 {
-    return TBitField(0);
+    return BitField;
 }
 
-int TSet::GetMaxPower(void) const // получить макс. к-во эл-тов
+// Максимальная мощность
+int TSet::GetMaxPower(void) const
 {
-    return 0;
+    return MaxPower;
 }
 
-int TSet::IsMember(const int Elem) const // элемент множества?
+// Проверка, есть ли элемент
+int TSet::IsMember(const int Elem) const
 {
-    return 0;
+    if (Elem < 0 || Elem >= MaxPower) {
+        throw std::out_of_range("Element out of range");
+    }
+    return BitField.GetBit(Elem);
 }
 
-void TSet::InsElem(const int Elem) // включение элемента множества
+// Включить элемент 
+void TSet::InsElem(const int Elem)
 {
+    if (Elem < 0 || Elem >= MaxPower) {
+        throw std::out_of_range("Element out of range");
+    }
+    BitField.SetBit(Elem);
 }
 
-void TSet::DelElem(const int Elem) // исключение элемента множества
+// Исключить элемент 
+void TSet::DelElem(const int Elem)
 {
+    if (Elem < 0 || Elem >= MaxPower) {
+        throw std::out_of_range("Element out of range");
+    }
+    BitField.ClrBit(Elem);
 }
 
 // теоретико-множественные операции
 
 TSet& TSet::operator=(const TSet &s) // присваивание
 {
+    if (this == &s) {
+        return *this;
+    }
+    MaxPower = s.MaxPower;
+    BitField = s.BitField;
     return *this;
 }
 
 int TSet::operator==(const TSet &s) const // сравнение
 {
-    return 0;
+    if (MaxPower != s.MaxPower) {
+        return 0;
+    }
+    return BitField == s.BitField;
 }
 
-int TSet::operator!=(const TSet &s) const // сравнение
+int TSet::operator!=(const TSet& s) const  //cравнение
 {
-    return 0;
+    return !(*this == s);
 }
 
-TSet TSet::operator+(const TSet &s) // объединение
+
+TSet TSet::operator+(const TSet &s) // объединение множеств (берем максимальную длину из 2 множеств)
 {
-    return TSet(0);
+    int maxPower = (MaxPower > s.MaxPower) ? MaxPower : s.MaxPower;
+    TSet res(maxPower);
+    res.BitField = BitField | s.BitField;
+    return res;
 }
 
-TSet TSet::operator+(const int Elem) // объединение с элементом
+TSet TSet::operator+(const int Elem) // объединение с элементом (добавляем этот элемент)
 {
-    return TSet(0);
+    if (Elem < 0 || Elem >= MaxPower) {
+        throw std::out_of_range("Element out of range");
+    }
+    TSet res(*this);
+    res.InsElem(Elem);
+    return res;
 }
 
-TSet TSet::operator-(const int Elem) // разность с элементом
+TSet TSet::operator-(const int Elem) // разность с элементом (исключаем этот элемент)
 {
-    return TSet(0);
+    if (Elem < 0 || Elem >= MaxPower) {
+        throw std::out_of_range("Element out of range");
+    }
+    TSet res(*this);
+    res.DelElem(Elem);
+    return res;
 }
 
-TSet TSet::operator*(const TSet &s) // пересечение
+TSet TSet::operator*(const TSet &s) // пересечение множеств
 {
-    return TSet(0);
+    int maxPower = (MaxPower > s.MaxPower) ? MaxPower : s.MaxPower;
+    TSet res(maxPower);
+    res.BitField = BitField & s.BitField;
+    return res;
 }
 
 TSet TSet::operator~(void) // дополнение
 {
-    return TSet(0);
+    TSet res(MaxPower);
+    res.BitField = ~BitField;
+    return res;
 }
 
 // перегрузка ввода/вывода
 
-std::istream &operator>>(std::istream &istr, TSet &s) // ввод
+istream& operator>>(istream& istr, TSet& s)
 {
+    int n;
+    while (istr >> n) {
+        s.InsElem(n);
+    }
     return istr;
 }
 
-std::ostream& operator<<(std::ostream &ostr, const TSet &s) // вывод
+ostream& operator<<(ostream& ostr, const TSet& s)
 {
+    for (int i = 0; i < s.GetMaxPower(); i++) {
+        if (s.IsMember(i)) {
+            ostr << i << " ";
+        }
+    }
     return ostr;
 }
