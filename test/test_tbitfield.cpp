@@ -2,6 +2,9 @@
 
 #include <gtest.h>
 
+#include <sstream>
+#include <string>
+
 TEST(TBitField, can_create_bitfield_with_positive_length)
 {
   ASSERT_NO_THROW(TBitField bf(3));
@@ -308,4 +311,148 @@ TEST(TBitField, bitfields_with_different_bits_are_not_equal)
   bf2.SetBit(2);
 
   EXPECT_NE(bf1, bf2);
+}
+
+TEST(TBitField, can_work_with_zero_length)
+{
+  TBitField bf(0), copy(bf);
+
+  EXPECT_EQ(0, bf.GetLength());
+  EXPECT_EQ(bf, copy);
+  EXPECT_EQ(bf, ~bf);
+  EXPECT_ANY_THROW(bf.GetBit(0));
+  EXPECT_ANY_THROW(bf.SetBit(0));
+  EXPECT_ANY_THROW(bf.ClrBit(0));
+}
+
+TEST(TBitField, works_with_bits_around_machine_word_boundary)
+{
+  const int size = 70;
+  const int indexes[] = { 31, 32, 33, 63, 64, 69 };
+  TBitField bf(size);
+
+  for (unsigned int i = 0; i < sizeof(indexes) / sizeof(indexes[0]); ++i)
+    bf.SetBit(indexes[i]);
+
+  for (int i = 0; i < size; ++i)
+  {
+    bool expected = false;
+    for (unsigned int j = 0; j < sizeof(indexes) / sizeof(indexes[0]); ++j)
+      if (i == indexes[j])
+        expected = true;
+    EXPECT_EQ(expected ? 1 : 0, bf.GetBit(i));
+  }
+
+  bf.ClrBit(32);
+  EXPECT_EQ(0, bf.GetBit(32));
+  EXPECT_EQ(1, bf.GetBit(31));
+  EXPECT_EQ(1, bf.GetBit(33));
+}
+
+TEST(TBitField, double_clear_leaves_bit_zero)
+{
+  TBitField bf(40);
+  bf.SetBit(20);
+
+  bf.ClrBit(20);
+  bf.ClrBit(20);
+
+  EXPECT_EQ(0, bf.GetBit(20));
+  EXPECT_EQ(0, bf.GetBit(19));
+  EXPECT_EQ(0, bf.GetBit(21));
+}
+
+TEST(TBitField, copy_constructor_creates_independent_memory)
+{
+  TBitField original(40), copy(original);
+  original.SetBit(35);
+  copy.SetBit(2);
+
+  EXPECT_EQ(0, original.GetBit(2));
+  EXPECT_EQ(1, original.GetBit(35));
+  EXPECT_EQ(1, copy.GetBit(2));
+  EXPECT_EQ(0, copy.GetBit(35));
+}
+
+TEST(TBitField, self_assignment_preserves_bitfield)
+{
+  TBitField bf(37);
+  bf.SetBit(0);
+  bf.SetBit(36);
+
+  TBitField &alias = bf;
+  bf = alias;
+
+  EXPECT_EQ(37, bf.GetLength());
+  EXPECT_EQ(1, bf.GetBit(0));
+  EXPECT_EQ(1, bf.GetBit(36));
+}
+
+TEST(TBitField, bitwise_operators_support_both_operand_orders_for_different_lengths)
+{
+  TBitField small(3), large(40);
+  small.SetBit(0);
+  small.SetBit(2);
+  large.SetBit(1);
+  large.SetBit(2);
+  large.SetBit(39);
+
+  TBitField united(40);
+  united.SetBit(0);
+  united.SetBit(1);
+  united.SetBit(2);
+  united.SetBit(39);
+
+  TBitField intersected(40);
+  intersected.SetBit(2);
+
+  EXPECT_EQ(united, small | large);
+  EXPECT_EQ(united, large | small);
+  EXPECT_EQ(intersected, small & large);
+  EXPECT_EQ(intersected, large & small);
+  EXPECT_EQ(40, (small & large).GetLength());
+}
+
+TEST(TBitField, chained_bitwise_operators_do_not_modify_operands)
+{
+  TBitField a(8), b(8), c(8), expected(8);
+  a.SetBit(0);
+  b.SetBit(3);
+  c.SetBit(7);
+  expected.SetBit(0);
+  expected.SetBit(3);
+  expected.SetBit(7);
+
+  EXPECT_EQ(expected, a | b | c);
+  EXPECT_EQ(1, a.GetBit(0));
+  EXPECT_EQ(0, a.GetBit(3));
+  EXPECT_EQ(0, a.GetBit(7));
+}
+
+TEST(TBitField, streams_use_low_to_high_bit_string)
+{
+  TBitField source(6), restored(6);
+  source.SetBit(1);
+  source.SetBit(4);
+
+  std::ostringstream output;
+  output << source;
+  EXPECT_EQ(std::string("010010"), output.str());
+
+  std::istringstream input(" 010010");
+  input >> restored;
+  EXPECT_FALSE(input.fail());
+  EXPECT_EQ(source, restored);
+}
+
+TEST(TBitField, invalid_stream_input_sets_failbit_and_keeps_value)
+{
+  TBitField bf(4);
+  bf.SetBit(3);
+  std::istringstream input("01x1");
+
+  input >> bf;
+
+  EXPECT_TRUE(input.fail());
+  EXPECT_EQ(1, bf.GetBit(3));
 }

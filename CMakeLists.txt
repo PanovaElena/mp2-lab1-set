@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.10)
 
 set(PROJECT_NAME set)
 project(${PROJECT_NAME})
@@ -20,13 +20,18 @@ set(MP2_INCLUDE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 include_directories("${MP2_INCLUDE}" gtest)
 
-# BUILD
+#Во встроенном гугл тест нужен std::tr1::tuple которого в VS26 уже нет, как я понял. Короче я все отключил но тесты работают
+if(MSVC_VERSION GREATER_EQUAL 1950)
+  add_definitions(-DGTEST_HAS_TR1_TUPLE=0)
+endif()
+
+#Билд
 add_subdirectory(src)
 add_subdirectory(samples)
 add_subdirectory(gtest)
 add_subdirectory(test)
 
-# REPORT
+#Репорты
 message( STATUS "")
 message( STATUS "General configuration for ${PROJECT_NAME}")
 message( STATUS "======================================")
