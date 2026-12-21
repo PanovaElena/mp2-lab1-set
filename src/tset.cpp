@@ -99,19 +99,19 @@ TSet TSet::operator~(void) // дополнение
 
 // перегрузка ввода/вывода
 
-istream &operator>>(istream &istr, TSet &s) // ввод
+std::istream &operator>>(std::istream &istr, TSet &s) // ввод
 {
   // { a, b, ... }внутри номера элементов U
-  istr >> ws;
+  istr >> std::ws;
   if (istr.peek() != '{')
   {
-    istr.setstate(ios::failbit);
+    istr.setstate(std::ios::failbit);
     return istr;
   }
   istr.get();
 
   TSet result(s.MaxPower);
-  istr >> ws;
+  istr >> std::ws;
 
   if (istr.peek() == '}')
   {
@@ -125,24 +125,24 @@ istream &operator>>(istream &istr, TSet &s) // ввод
     int elem;
     if (!(istr >> elem))
     {
-      istr.setstate(ios::failbit);
+      istr.setstate(std::ios::failbit);
       return istr;
     }
 
     if (elem < 0 || elem >= s.MaxPower)
     {
-      istr.setstate(ios::failbit);
+      istr.setstate(std::ios::failbit);
       return istr;
     }
     result.InsElem(elem);
 
-    istr >> ws;
+    istr >> std::ws;
     const int delimiter = istr.get();
     if (delimiter == '}')
       break;
     if (delimiter != ',')
     {
-      istr.setstate(ios::failbit);
+      istr.setstate(std::ios::failbit);
       return istr;
     }
   }
@@ -151,7 +151,7 @@ istream &operator>>(istream &istr, TSet &s) // ввод
   return istr;
 }
 
-ostream& operator<<(ostream &ostr, const TSet &s) // вывод
+std::ostream& operator<<(std::ostream &ostr, const TSet &s) // вывод
 {
   ostr << '{';
   bool first = true;

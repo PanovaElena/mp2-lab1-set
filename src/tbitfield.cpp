@@ -162,7 +162,7 @@ TBitField TBitField::operator~(void) // отрицание
 
 // ввод/вывод
 
-istream &operator>>(istream &istr, TBitField &bf) // ввод
+std::istream &operator>>(std::istream &istr, TBitField &bf) // ввод
 {
   // простой формат- bf.GetLength() символов 0/1, первый символ соотв биту 0. пробелы перед символом и между пропускаются
   TBitField result(bf.GetLength());
@@ -176,7 +176,7 @@ istream &operator>>(istream &istr, TBitField &bf) // ввод
     if (ch != '0' && ch != '1')
     {
       istr.putback(ch);
-      istr.setstate(ios::failbit);
+      istr.setstate(std::ios::failbit);
       return istr;
     }
 
@@ -188,7 +188,7 @@ istream &operator>>(istream &istr, TBitField &bf) // ввод
   return istr;
 }
 
-ostream &operator<<(ostream &ostr, const TBitField &bf) // вывод
+std::ostream &operator<<(std::ostream &ostr, const TBitField &bf) // вывод
 {
   for (int i = 0; i < bf.BitLen; ++i)
     ostr << (bf.GetBit(i) ? '1' : '0');

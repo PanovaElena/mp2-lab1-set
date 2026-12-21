@@ -1,6 +1,5 @@
+#include "gtest.h"
 #include "tbitfield.h"
-
-#include <gtest.h>
 
 #include <sstream>
 #include <string>

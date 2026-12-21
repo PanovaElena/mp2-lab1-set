@@ -1,6 +1,5 @@
+#include "gtest.h"
 #include "tset.h"
-
-#include <gtest.h>
 
 #include <sstream>
 #include <string>
